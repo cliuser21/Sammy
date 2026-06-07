@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: teampulse-app-config
+  labels:
+    app: teampulse-app
+data:
+  FLASK_APP: app.py
+  FLASK_ENV: production
+  PYTHONUNBUFFERED: "1"
+  PYTHONDONTWRITEBYTECODE: "1"

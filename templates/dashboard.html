@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard · TeamPulse{% endblock %}
+
+{% block content %}
+  <section class="dashboard-top">
+    <div class="dashboard-copy">
+      <span class="eyebrow">Department dashboard</span>
+      <h2>Active employee analytics</h2>
+      <p>Review department totals, average pay, age ranges, and payroll information. This dashboard is built for quick decision-making.</p>
+    </div>
+    <div class="dashboard-summary">
+      <div class="summary-card">
+        <span>Total payroll</span>
+        <strong>${{ '{:,.0f}'.format(overall.total_payroll) }}</strong>
+      </div>
+      <div class="summary-card">
+        <span>Avg salary</span>
+        <strong>${{ '{:,.2f}'.format(overall.average_salary) }}</strong>
+      </div>
+      <div class="summary-card">
+        <span>Avg age</span>
+        <strong>{{ overall.average_age }}</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="dashboard-filters">
+    <form method="get">
+      <label for="native">Filter native status</label>
+      <select id="native" name="native" onchange="this.form.submit()">
+        {% for option in native_options %}
+          <option value="{{ option }}" {% if option == selected_native %}selected{% endif %}>
+            {{ option }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <label for="department">Filter department</label>
+      <select id="department" name="department" onchange="this.form.submit()">
+        {% for option in department_options %}
+          <option value="{{ option }}" {% if option == selected_department %}selected{% endif %}>
+            {{ option }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <noscript>
+        <button type="submit" class="button">Apply</button>
+      </noscript>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h3>Data Engineer insights</h3>
+    <p>Showing {{ selected_native }} profiles for Data Engineers across experience levels.</p>
+    <div class="data-engineer-stats">
+      <div class="summary-card">
+        <span>Total Data Engineers</span>
+        <strong>{{ data_engineer_summary.count }}</strong>
+      </div>
+      <div class="summary-card">
+        <span>Average salary</span>
+        <strong>${{ '{:,.2f}'.format(data_engineer_summary.average_salary) }}</strong>
+      </div>
+      <div class="summary-card">
+        <span>Salary band</span>
+        <strong>${{ '{:,.0f}'.format(data_engineer_summary.lowest_salary) }} - ${{ '{:,.0f}'.format(data_engineer_summary.highest_salary) }}</strong>
+      </div>
+    </div>
+    <div class="panel">
+      <h4>Experience breakdown</h4>
+      <ul>
+        <li>Entry-level (&lt;1 year): {{ data_engineer_summary.experience_breakdown['<1'] }}</li>
+        <li>Early career (1-4 years): {{ data_engineer_summary.experience_breakdown['1-4'] }}</li>
+        <li>Mid career (5-7 years): {{ data_engineer_summary.experience_breakdown['5-7'] }}</li>
+        <li>Experienced (8-10 years): {{ data_engineer_summary.experience_breakdown['8-10'] }}</li>
+        <li>Senior (11+ years): {{ data_engineer_summary.experience_breakdown['11+'] }}</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h4>Nationality split</h4>
+      <ul>
+        <li>American: {{ data_engineer_summary.nationality_counts['American'] }}</li>
+        <li>Non-American: {{ data_engineer_summary.nationality_counts['Non-American'] }}</li>
+      </ul>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Experience</th>
+            <th>Native</th>
+            <th>Origin</th>
+            <th>Salary</th>
+            <th>Hire date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for engineer in data_engineers %}
+            <tr>
+              <td>{{ engineer.name }}</td>
+              <td>{{ engineer.experience_years }} years</td>
+              <td>{{ engineer.native_status }}</td>
+              <td>{{ engineer.origin }}</td>
+              <td>${{ '{:,.0f}'.format(engineer.salary) }}</td>
+              <td>{{ engineer.hire_date }}</td>
+            </tr>
+          {% endfor %}
+          {% if data_engineers|length == 0 %}
+            <tr>
+              <td colspan="6">No Data Engineer records match the selected filter.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="table-panel">
+    <h3>Average salary by department and experience</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Department</th>
+            {% for bucket in exp_bins %}
+              <th>{{ bucket }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for dept in dept_experience_salary %}
+            <tr>
+              <td>{{ dept.department }}</td>
+              {% for bucket in exp_bins %}
+                <td>
+                  {% if dept[bucket] > 0 %}
+                    ${{ '{:,.2f}'.format(dept[bucket]) }}
+                    <span class="muted">({{ dept[bucket + '_count'] }})</span>
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="table-panel">
+    <h3>Department breakdown</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Department</th>
+            <th>Employees</th>
+            <th>Average salary</th>
+            <th>Average age</th>
+            <th>Total payroll</th>
+            <th>Salary range</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for dept in departments %}
+            <tr>
+              <td>{{ dept.name }}</td>
+              <td>{{ dept.count }}</td>
+              <td>${{ '{:,.2f}'.format(dept.average_salary) }}</td>
+              <td>{{ dept.average_age }}</td>
+              <td>${{ '{:,.0f}'.format(dept.total_payroll) }}</td>
+              <td>${{ '{:,.0f}'.format(dept.lowest_salary) }} - ${{ '{:,.0f}'.format(dept.highest_salary) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="more-info">
+    <div class="panel">
+      <h3>Top 3 earners</h3>
+      <ol>
+        {% for employee in overall.top_earners %}
+          <li>{{ employee.name }} - {{ employee.department }} - ${{ '{:,.0f}'.format(employee.salary) }}</li>
+        {% endfor %}
+      </ol>
+    </div>
+    <div class="panel">
+      <h3>Most recent hires</h3>
+      <ol>
+        {% for employee in overall.newest_hires %}
+          <li>{{ employee.name }} - {{ employee.department }} - {{ employee.hire_date }}</li>
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+{% endblock %}

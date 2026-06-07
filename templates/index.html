@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Home · TeamPulse{% endblock %}
+
+{% block content %}
+  <section class="hero-panel">
+    <div class="hero-copy">
+      <span class="eyebrow">Employee analytics</span>
+      <h2>See your workforce at a glance.</h2>
+      <p>TeamPulse gives you an instant view into department size, compensation health, and staffing trends with a clean and responsive dashboard.</p>
+      <div class="hero-actions">
+        <a class="button" href="{{ url_for('dashboard') }}">Open dashboard</a>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <article class="stat-card">
+        <span class="stat-label">Employees</span>
+        <strong>{{ overall.total_employees }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Average salary</span>
+        <strong>${{ '{:,.2f}'.format(overall.average_salary) }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Average age</span>
+        <strong>{{ overall.average_age }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Top team by headcount</span>
+        <strong>{{ busiest.name }}</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Best-paid team</span>
+        <strong>{{ highest_paid.name }}</strong>
+      </article>
+    </div>
+  </section>
+
+  <section class="overview-grid">
+    <div class="panel">
+      <h3>Why this dashboard helps</h3>
+      <p>Stay ahead of hiring, compensation, and staffing decisions with a clean snapshot of your workforce. Use it to compare department size, monitor average salaries, and identify where extra support is needed.</p>
+    </div>
+    <div class="panel highlight">
+      <h3>Key metrics</h3>
+      <ul>
+        <li>{{ departments|length }} departments represented</li>
+        <li>{{ overall.total_employees }} employees across the company</li>
+        <li>Top 3 earners are displayed on the dashboard</li>
+        <li>Payroll totals and average salary by department</li>
+      </ul>
+    </div>
+  </section>
+{% endblock %}

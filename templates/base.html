@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Employee Dashboard{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <div class="brand">
+        <h1>TeamPulse</h1>
+        <p>Employee insights for the full organization.</p>
+      </div>
+      <nav class="site-nav">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      </nav>
+    </header>
+
+    <main class="content">{% block content %}{% endblock %}</main>
+
+    <footer class="site-footer">
+      <p>Built with Flask · 100 employees · 5 departments</p>
+    </footer>
+  </div>
+</body>
+</html>
